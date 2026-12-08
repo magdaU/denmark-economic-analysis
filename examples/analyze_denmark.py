@@ -24,7 +24,7 @@ from statsmodels.tsa.filters.hp_filter import hpfilter  # noqa: E402
 
 from dk_economy import check_series, fetch_table, to_series  # noqa: E402
 
-FIGURES = Path(__file__).resolve().parents[1] / "reports" / "figures"
+FIGURES = Path(__file__).resolve().parents[1] / "docs" / "figures"
 EXPECTED_LAST_YEAR = date.today().year - 1  # latest full year
 
 
@@ -114,6 +114,25 @@ def columns(series: pd.Series, title: str, ylabel: str, filename: str) -> None:
     plt.close(fig)
 
 
+def scatter_with_fit(x: pd.Series, y: pd.Series, title: str, xlabel: str, ylabel: str, filename: str) -> None:
+    fit = sm.OLS(y.to_numpy(), sm.add_constant(x.to_numpy())).fit()
+    fig, ax = plt.subplots(figsize=(8, 6))
+    ax.scatter(x.to_numpy(), y.to_numpy(), color="tab:blue")
+    for period, x_value, y_value in zip(x.index, x.to_numpy(), y.to_numpy(), strict=True):
+        ax.annotate(str(period.year), (x_value, y_value), textcoords="offset points", xytext=(4, 4), fontsize=8)
+    xs = np.linspace(x.min(), x.max(), 50)
+    ax.plot(xs, fit.params[0] + fit.params[1] * xs, linestyle="--", color="gray",
+            label=f"Fit: {fit.params[1]:+.2f} pp per 1% of cycle (p = {fit.pvalues[1]:.3f})")
+    ax.axhline(0, color="black", linewidth=0.5)
+    ax.axvline(0, color="black", linewidth=0.5)
+    ax.set(title=title, xlabel=xlabel, ylabel=ylabel)
+    ax.legend()
+    ax.grid(alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(FIGURES / filename, dpi=120)
+    plt.close(fig)
+
+
 def main() -> None:
     gdp = annual_gdp()
     cpi = annual_cpi()
@@ -148,6 +167,14 @@ def main() -> None:
     columns(inflation.dropna(), "Inflation (CPI, annual average)", "%", "inflation.png")
     line_with_trend(unemployment, "Unemployment rate, annual average", "%", "unemployment.png")
     line_with_trend(real_earnings.dropna(), "Real hourly earnings (deflated by CPI, 2015 = 100)", "DKK", "real_earnings.png")
+    scatter_with_fit(
+        both.iloc[:, 0],
+        both.iloc[:, 1],
+        "Unemployment vs GDP business cycle",
+        "GDP cycle (% deviation from HP trend)",
+        "Unemployment rate (%)",
+        "unemployment_vs_cycle.png",
+    )
     print(f"\nCharts saved to: {FIGURES}")
 
 
