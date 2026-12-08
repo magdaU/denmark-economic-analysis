@@ -45,6 +45,10 @@ def two_panel(
         width = 80 if bottom.index.freqstr.startswith("Q") else 25
         ax_bottom.bar(x, bottom.to_numpy(), width=width, color=colors)
         ax_bottom.axhline(0, color="black", linewidth=0.8)
+        ax_bottom.text(
+            0.01, 0.95, "red = negative growth", transform=ax_bottom.transAxes,
+            ha="left", va="top", fontsize=8, color="tab:red",
+        )
     else:
         ax_bottom.plot(x, bottom.to_numpy(), marker="o", markersize=3, color="tab:orange")
     ax_bottom.set(ylabel=bottom_label)

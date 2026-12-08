@@ -17,6 +17,12 @@ No synthetic data is used. Every number comes from the API.
 | Gross fixed capital formation, real | ![Investment](charts/investment.png) |
 | Population and age structure | ![Population](charts/population.png) |
 
+## Reading the charts
+
+- The top panel shows the level. The bottom panel shows year-on-year growth in per cent, or a second series.
+- **Green bars** are growth at or above zero. **Red bars** are negative growth: the value is lower than in the same quarter or month a year earlier. For example, real GDP fell in 2022 Q4 and 2023 Q3, while consumption fell in several quarters from 2022 to 2024.
+- The unemployment and vacancy charts use lines, not bars, so there is no colour coding there.
+
 ## Data sources
 
 | Indicator | StatBank table | Unit | Frequency | Coverage in this project |
@@ -38,9 +44,26 @@ Source: Statistics Denmark (Danmarks Statistik), StatBank API, https://api.statb
 ## Data files
 
 - `data/raw/<indicator>.csv`: the API response, unchanged. `data/raw/manifest.json` records the table, unit and retrieval time for each file.
-- `data/processed/<chart>.csv`: the series behind each chart, with the period in the first column, levels and year-on-year growth in per cent. Population also includes persons per age group and shares.
+- `data/processed/<chart>.csv`: the series behind each chart, with the period in the first column, levels and year-on-year growth in per cent. Population also includes persons per age group and shares. Values are rounded to two decimals.
 
 Age groups for the population chart: 0–14, 15–64 and 65+ years. The age groups add up to the total population.
+
+## Data completeness
+
+Every series has all its periods from 2021 up to the latest one, with no missing values. The only incomplete year is 2026, which was still in progress when the data was downloaded on 8 December 2026:
+
+| Series | Latest period | 2026 coverage |
+|---|---|---|
+| GDP, household consumption, investment | 2026 Q3 | 3 of 4 quarters |
+| Labour force, job vacancies | 2026 Q3 | 3 of 4 quarters |
+| Employees | 2026 September | 9 of 12 months |
+| Registered unemployment rate and unemployed persons | 2026 October | 10 of 12 months |
+| Population | 2026 Q4 | all 4 quarters |
+
+Other limits:
+- The registered unemployment rate and unemployed persons are marked **provisional** by Statistics Denmark. Recent months may be revised.
+- The vacancy ratio (vacancies per 100 ILO-unemployed) can only be calculated up to 2026 Q3, because that is the latest quarter in both source tables.
+- 2026 covers only part of the year. Quarter-on-same-quarter growth is still valid for the quarters that exist, but a full-year 2026 total or average cannot be computed yet.
 
 ## Method
 

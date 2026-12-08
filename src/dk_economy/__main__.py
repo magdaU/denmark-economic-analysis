@@ -60,7 +60,7 @@ def save_processed(name: str, frame: pd.DataFrame) -> None:
     """Write a processed series to data/processed/<name>.csv, with the period as the first column."""
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     path = PROCESSED_DIR / f"{name}.csv"
-    frame.rename_axis("period").to_csv(path, float_format="%.4f")
+    frame.rename_axis("period").to_csv(path, float_format="%.2f")
     print(f"saved {path.relative_to(ROOT)}")
 
 
