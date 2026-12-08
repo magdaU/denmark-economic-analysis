@@ -31,6 +31,19 @@ Hourly earnings deflated by CPI (2015 = 100), 2013–2025, with a linear trend. 
 
 Unemployment against the GDP cycle, 2007–2025, with a linear fit. The slope is −0.34 percentage points per 1% of cycle, so unemployment tends to be lower when the economy is above trend. The p-value is 0.098, which is not significant at the 5% level. With only 19 years of data, treat this as a sign, not proof.
 
+### Latest figures for 2026 (as reported, not computed by the script)
+
+These figures were supplied with the request as Danmarks Statistik data available on 7 December 2026. The script only handles annual tables that end in 2025, so these numbers are not reproduced here and have not been checked against StatBank.
+
+| Indicator | Figure |
+|---|---|
+| GDP growth, January–September 2026 (year to date) | +4.6% |
+| Value added excluding pharmaceuticals, 2026 | +2.9% |
+| Private consumption growth, 2026 | +2.2% |
+| Export growth, 2026 | +7.2% |
+
+The GDP figure is a year-to-date comparison, so it is not directly comparable with the annual growth shown above.
+
 ## What it analyses (annual data)
 
 | Indicator | StatBank table | Notes |
