@@ -7,29 +7,29 @@ checks their quality automatically, and writes trend and cycle charts.
 ## Results
 
 ### Business cycle of GDP
-![GDP business cycle](docs/figures/gdp_cycle.png)
+<img src="docs/figures/gdp_cycle.png" alt="GDP business cycle" width="600">
 
-Real GDP minus its long-run Hodrick-Prescott trend, in per cent, 1966–2025. Negative bars are below-trend years. The deepest dips are 1975, 1993, 2009 and 2020, and the recovery after 2020 is clear.
+Real GDP minus its long-run Hodrick-Prescott trend, in per cent, 2020–2025. Negative bars are below-trend years: 2020 and 2023 are clearly below trend, and 2021 is the strong rebound. The trend itself is estimated on the full history from 1966.
 
 ### Inflation
-![Inflation](docs/figures/inflation.png)
+<img src="docs/figures/inflation.png" alt="Inflation" width="600">
 
-Annual average CPI change, 1900–2025. The chart shows deflation in the 1920s, the high inflation of the 1970s and 1980s, and low inflation since the mid-1990s.
+Annual average CPI change, 2020–2025. Inflation peaked in 2022 at about 7.7% and then fell back to about 2% in 2024 and 2025.
 
 ### Unemployment
-![Unemployment](docs/figures/unemployment.png)
+<img src="docs/figures/unemployment.png" alt="Unemployment" width="600">
 
-Annual average unemployment rate, 2007–2026, with a linear trend. It peaked at about 6.1% in 2010 and fell to 2.5% in 2022. The 2026 value is based on the first few months only, so it is not comparable with full years.
+Annual average unemployment rate, 2020–2026, with a linear trend fitted to the years shown. It fell from about 4.6% in 2020 to about 2.5% in 2022 and has been near 3% since. The 2026 value is based on the first few months only, so it is not comparable with full years.
 
 ### Real hourly earnings
-![Real hourly earnings](docs/figures/real_earnings.png)
+<img src="docs/figures/real_earnings.png" alt="Real hourly earnings" width="600">
 
-Hourly earnings deflated by CPI (2015 = 100), 2013–2025, with a linear trend. Real earnings grew from about 294 to about 327 DKK per hour. The drop in 2022 reflects the inflation spike.
+Hourly earnings deflated by CPI (2015 = 100), 2020–2025, with a linear trend fitted to the years shown. Real earnings dipped to about 306 DKK per hour in 2022, during the inflation spike, and recovered to about 327 DKK in 2025.
 
 ### Unemployment vs the business cycle
-![Unemployment vs cycle](docs/figures/unemployment_vs_cycle.png)
+<img src="docs/figures/unemployment_vs_cycle.png" alt="Unemployment vs cycle" width="600">
 
-Unemployment against the GDP cycle, 2007–2025, with a linear fit. The slope is −0.34 percentage points per 1% of cycle, so unemployment tends to be lower when the economy is above trend. The p-value is 0.098, which is not significant at the 5% level. With only 19 years of data, treat this as a sign, not proof.
+Unemployment against the GDP cycle. Only 2020–2025 points are drawn, but the fitted line uses the full 2007–2025 history. The slope is −0.34 percentage points per 1% of cycle, so unemployment tends to be lower when the economy is above trend. The p-value is 0.098, which is not significant at the 5% level. With only 19 years of data, treat this as a sign, not proof.
 
 ### Latest figures for 2026 (as reported, not computed by the script)
 
