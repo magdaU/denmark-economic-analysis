@@ -1,8 +1,7 @@
 import pandas as pd
 from pytest import approx
 
-from dk_economy.api import parse_csv, to_series
-from dk_economy.api import parse_period
+from dk_economy.api import parse_csv, parse_period, to_series
 
 
 def test_given_csv_with_bom_and_missing_value_when_parse_csv_then_each_column_is_mapped_correctly():

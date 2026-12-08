@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
@@ -20,6 +20,7 @@ from dk_economy.indicators import INDICATORS, INDICATORS_BY_KEY
 from dk_economy.processing import (
     age_shares,
     employees_all_industries,
+    labour_status,
     level_series,
     load_csv,
     population_counts,
@@ -42,7 +43,7 @@ def fetch() -> None:
     """Download every indicator, save the raw CSV and record table and retrieval time in manifest.json."""
     manifest: dict[str, dict[str, str]] = {}
     for indicator in INDICATORS:
-        retrieved = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        retrieved = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
         text = fetch_csv_text(indicator.table, indicator.variables)
         path = save_raw(text, raw_path(indicator.key))
         manifest[indicator.key] = {"table": indicator.table, "unit": indicator.unit, "retrieved": retrieved}
@@ -114,6 +115,25 @@ def charts() -> None:
         source=footer(["labour_force"], labour_force.index[-1], manifest),
     )
     save_processed("labour_force", pd.DataFrame({"level": labour_force, "yoy_growth_pct": growth}))
+
+    vacancies = level_series(load_csv(raw_path("job_vacancies")))
+    unemployed_ilo = labour_status(load_csv(raw_path("labour_force")), "ILO-unemployed")
+    # labour force table is in thousands of persons; vacancies are counted persons
+    vacancies_per_100 = (vacancies / (unemployed_ilo * 1000) * 100).dropna()
+    two_panel(
+        vacancies, vacancies_per_100, title="Job vacancies and ILO-unemployed persons",
+        top_label="number of vacancies (seasonally adjusted)",
+        bottom_label="vacancies per 100 ILO-unemployed", path=CHART_DIR / "vacancies.png",
+        bottom_as_bars=False, source=footer(["job_vacancies", "labour_force"], vacancies.index[-1], manifest),
+    )
+    save_processed(
+        "vacancies",
+        pd.DataFrame({
+            "vacancies": vacancies,
+            "ilo_unemployed_thousands": unemployed_ilo,
+            "vacancies_per_100_unemployed": vacancies_per_100,
+        }),
+    )
 
     two_panel(
         unemployment_rate, unemployed, title="Registered unemployment",

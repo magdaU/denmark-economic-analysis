@@ -66,6 +66,14 @@ INDICATORS: tuple[Indicator, ...] = (
         periods_per_year=4,
     ),
     Indicator(
+        key="job_vacancies",
+        name="Job vacancies, all industries",
+        table="LSK15",
+        variables={"BRANCHEDB2520": ["A-V"], "ENHED": ["LS"], "SÆSON": ["10"], "Tid": [ALL]},
+        unit="number of vacancies, seasonally adjusted",
+        periods_per_year=4,
+    ),
+    Indicator(
         key="unemployment_rate",
         name="Registered unemployment rate",
         table="AUP03",
