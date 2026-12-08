@@ -8,49 +8,49 @@ No synthetic data is used. Every number comes from the API.
 
 ### GDP, real
 
-![GDP](charts/gdp.png)
+<img src="charts/gdp.png" alt="GDP" width="600">
 
 GDP was 3.2% higher in 2026 Q3 than a year earlier. Year-on-year declines are rare: only 2022 Q4 and 2023 Q3.
 
 ### Household consumption, real
 
-![Consumption](charts/consumption.png)
+<img src="charts/consumption.png" alt="Consumption" width="600">
 
 Consumption fell year on year for eight quarters (2022 Q2 to 2024 Q1) and has grown since.
 
 ### Gross fixed capital formation (investment), real
 
-![Investment](charts/investment.png)
+<img src="charts/investment.png" alt="Investment" width="600">
 
 The most volatile series. It fell year on year in 8 of 19 quarters, most recently in 2026 Q3 (−2.3%).
 
 ### Employees, all industries
 
-![Employment](charts/employment.png)
+<img src="charts/employment.png" alt="Employment" width="600">
 
 3.11 million employees in September 2026, 0.9% more than a year earlier. Growth is slowing.
 
 ### Labour force, seasonally adjusted
 
-![Labour force](charts/labour_force.png)
+<img src="charts/labour_force.png" alt="Labour force" width="600">
 
 3.16 million in 2026 Q3, 0.8% above a year earlier.
 
 ### Registered unemployment
 
-![Unemployment](charts/unemployment.png)
+<img src="charts/unemployment.png" alt="Unemployment" width="600">
 
 3.3% in October 2026 (provisional). It peaked at 5.5% in February 2021 and was lowest at 2.5% in October 2022.
 
 ### Job vacancies and ILO-unemployed persons
 
-![Vacancies](charts/vacancies.png)
+<img src="charts/vacancies.png" alt="Vacancies" width="600">
 
 23 vacancies per 100 unemployed in 2026 Q3, down from a peak of 55 in 2022 Q2.
 
 ### Population and age structure
 
-![Population](charts/population.png)
+<img src="charts/population.png" alt="Population" width="600">
 
 6.04 million on 1 October 2026. The 65+ share rose to 21.3%, and the 0–14 share fell to 15.3%.
 
@@ -142,6 +142,27 @@ pytest
 - `tests/test_api.py` and `tests/test_checks.py` test parsing, period handling and quality checks on small inline examples.
 - `tests/test_data_quality.py` runs the quality checks on the saved CSV files: no missing or duplicate periods, no negative values, coverage from 2021 to at least 2025, and age groups that add up to the total. These tests need the files in `data/raw/` and are skipped if they are missing.
 
+## Architecture
+
+Data flows in one direction, in three steps:
+
+```mermaid
+flowchart LR
+    API[StatBank API] -->|indicators.py: table and codes| FETCH[api.py: fetch and save]
+    FETCH --> RAW[(data/raw/*.csv + manifest.json)]
+    RAW -->|processing.py: parse, filter, growth| PROC[(data/processed/*.csv)]
+    PROC --> CHARTS[charts.py: PNG with source footer]
+    RAW --> CHARTS
+    RAW --> TESTS[tests/: data quality]
+```
+
+- **Fetch** (`api.py`, `indicators.py`): each indicator is defined once, with its table, variable codes, unit and frequency. The raw response is saved unchanged, so every later step can be rerun offline.
+- **Process** (`processing.py`): pure pandas functions turn raw CSV into series (filtering, summing over categories, year-on-year growth, age shares). No network access.
+- **Present** (`charts.py`, `__main__.py`): matplotlib draws the charts, and the processed series are written to CSV. The footer reads the table and retrieval time from `manifest.json`.
+- **Verify** (`checks.py`, `tests/`): quality checks run on the saved data, so a broken download is caught without re-fetching.
+
+`__main__.py` only connects these steps: `fetch`, `charts`, or both.
+
 ## Project structure
 
 ```
@@ -157,6 +178,16 @@ data/processed/   CSV files with the series behind each chart
 charts/           PNG charts used in this README
 tests/            pytest tests
 ```
+
+## Possible extensions
+
+- **Gap check in data quality:** `checks.py` does not yet flag missing periods inside a series. Data is complete today, but a gap would silently shift year-on-year growth.
+- **Trade:** exports and imports are not included. The annual table ends in 2021, so a quarterly table would be needed.
+- **Earnings and real wages:** an earlier version used annual earnings deflated by CPI. This needs a current table and a price index.
+- **Scheduled refresh:** a GitHub Actions job could run `fetch` and `charts` after each StatBank release and open a pull request with the new data.
+- **Chart tests:** the charts are checked by eye only. Tests could check the footer text and that every PNG is created.
+- **Cycle analysis:** the trend and cycle analysis from the earlier version (Hodrick–Prescott filter, regression) was removed to keep the project simple. It could return as a separate module.
+- **Job search channels:** no StatBank table describes how people found jobs. This would need a survey source outside the API.
 
 ## License
 
