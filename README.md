@@ -179,6 +179,16 @@ charts/           PNG charts used in this README
 tests/            pytest tests
 ```
 
+## Possible extensions
+
+- **Gap check in data quality:** `checks.py` does not yet flag missing periods inside a series. Data is complete today, but a gap would silently shift year-on-year growth.
+- **Trade:** exports and imports are not included. The annual table ends in 2021, so a quarterly table would be needed.
+- **Earnings and real wages:** an earlier version used annual earnings deflated by CPI. This needs a current table and a price index.
+- **Scheduled refresh:** a GitHub Actions job could run `fetch` and `charts` after each StatBank release and open a pull request with the new data.
+- **Chart tests:** the charts are checked by eye only. Tests could check the footer text and that every PNG is created.
+- **Cycle analysis:** the trend and cycle analysis from the earlier version (Hodrick–Prescott filter, regression) was removed to keep the project simple. It could return as a separate module.
+- **Job search channels:** no StatBank table describes how people found jobs. This would need a survey source outside the API.
+
 ## License
 
 See [LICENSE](LICENSE).
