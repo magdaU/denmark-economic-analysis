@@ -55,3 +55,8 @@ def age_shares(frame: pd.DataFrame, start_year: int = START_YEAR) -> pd.DataFram
 def employees_all_industries(frame: pd.DataFrame, start_year: int = START_YEAR) -> pd.Series:
     """Employees in all industries (the table's 'A-V' total)."""
     return level_series(frame[frame["BRANCHE1020"].str.startswith("A-V")], start_year)
+
+
+def labour_status(frame: pd.DataFrame, status: str, start_year: int = START_YEAR) -> pd.Series:
+    """Persons with one labour force status, e.g. 'Employed' or 'ILO-unemployed', in thousands."""
+    return level_series(frame[frame["BESKSTATUS"] == status], start_year)

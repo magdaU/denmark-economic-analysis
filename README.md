@@ -1,6 +1,6 @@
 # Denmark Economic Intelligence
 
-Seven economic indicators for Denmark from Statistics Denmark's official StatBank API, from 2021 to the latest available period. The project downloads the data, saves it unchanged as CSV, builds PNG charts with pandas and Matplotlib, and checks the data quality with pytest.
+Eight economic indicators for Denmark from Statistics Denmark's official StatBank API, from 2021 to the latest available period. The project downloads the data, saves it unchanged as CSV, builds PNG charts with pandas and Matplotlib, and checks the data quality with pytest.
 
 No synthetic data is used. Every number comes from the API.
 
@@ -11,6 +11,7 @@ No synthetic data is used. Every number comes from the API.
 | GDP, real | ![GDP](charts/gdp.png) |
 | Employment | ![Employment](charts/employment.png) |
 | Labour force | ![Labour force](charts/labour_force.png) |
+| Job vacancies vs unemployed | ![Vacancies](charts/vacancies.png) |
 | Unemployment | ![Unemployment](charts/unemployment.png) |
 | Household consumption, real | ![Consumption](charts/consumption.png) |
 | Gross fixed capital formation, real | ![Investment](charts/investment.png) |
@@ -24,6 +25,7 @@ No synthetic data is used. Every number comes from the API.
 | Household consumption, real (P.31) | NKN1 | DKK billion, chained 2020 prices, not seasonally adjusted | Quarterly | 2021 Q1 to latest |
 | Gross fixed capital formation, real (P.51g) | NKN1 | DKK billion, chained 2020 prices, not seasonally adjusted | Quarterly | 2021 Q1 to latest |
 | Employees, all industries | LBESK101 | Persons, not seasonally adjusted | Monthly | 2021 M01 to latest |
+| Job vacancies, all industries | LSK15 | Number of vacancies, seasonally adjusted | Quarterly | 2021 Q1 to latest |
 | Labour force (employed + ILO-unemployed) | AKU100K | Thousand persons, seasonally adjusted | Quarterly | 2021 Q1 to latest |
 | Registered unemployment rate | AUP03 | Per cent of insured labour force, provisional | Monthly | 2021 M01 to latest |
 | Registered unemployed persons | AUF01 | Persons, provisional | Monthly | 2021 M01 to latest |
@@ -59,7 +61,7 @@ Python 3.11 or newer is required.
 ## Usage
 
 ```bash
-python -m dk_economy fetch    # download the seven tables to data/raw/
+python -m dk_economy fetch    # download the eight tables to data/raw/
 python -m dk_economy charts   # build the PNG charts in charts/
 python -m dk_economy          # both steps
 ```
@@ -77,7 +79,7 @@ pytest
 
 ```
 src/dk_economy/
-  indicators.py   the seven indicators: table, codes, unit, frequency
+  indicators.py   the eight indicators: table, codes, unit, frequency
   api.py          StatBank client: request, save raw CSV, parse
   processing.py   pandas: load CSV, growth rates, age shares
   checks.py       data quality checks (missing values, duplicates, ranges, gaps)

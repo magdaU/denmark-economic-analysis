@@ -2,41 +2,46 @@
   "gdp": {
     "table": "NKN1",
     "unit": "DKK billion, chained 2020 prices, not seasonally adjusted",
-    "retrieved": "2026-12-08 12:49 UTC"
+    "retrieved": "2026-12-08 13:07 UTC"
   },
   "consumption": {
     "table": "NKN1",
     "unit": "DKK billion, chained 2020 prices, not seasonally adjusted",
-    "retrieved": "2026-12-08 12:49 UTC"
+    "retrieved": "2026-12-08 13:08 UTC"
   },
   "investment": {
     "table": "NKN1",
     "unit": "DKK billion, chained 2020 prices, not seasonally adjusted",
-    "retrieved": "2026-12-08 12:49 UTC"
+    "retrieved": "2026-12-08 13:08 UTC"
   },
   "employees": {
     "table": "LBESK101",
     "unit": "persons, not seasonally adjusted",
-    "retrieved": "2026-12-08 12:49 UTC"
+    "retrieved": "2026-12-08 13:08 UTC"
   },
   "labour_force": {
     "table": "AKU100K",
     "unit": "thousand persons, seasonally adjusted",
-    "retrieved": "2026-12-08 12:49 UTC"
+    "retrieved": "2026-12-08 13:08 UTC"
+  },
+  "job_vacancies": {
+    "table": "LSK15",
+    "unit": "number of vacancies, seasonally adjusted",
+    "retrieved": "2026-12-08 13:08 UTC"
   },
   "unemployment_rate": {
     "table": "AUP03",
     "unit": "per cent of insured labour force, provisional",
-    "retrieved": "2026-12-08 12:49 UTC"
+    "retrieved": "2026-12-08 13:08 UTC"
   },
   "unemployed_persons": {
     "table": "AUF01",
     "unit": "persons, provisional",
-    "retrieved": "2026-12-08 12:50 UTC"
+    "retrieved": "2026-12-08 13:08 UTC"
   },
   "population": {
     "table": "FOLK1A",
     "unit": "persons on the first day of the quarter",
-    "retrieved": "2026-12-08 12:50 UTC"
+    "retrieved": "2026-12-08 13:08 UTC"
   }
 }
