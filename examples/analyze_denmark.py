@@ -1,7 +1,7 @@
 """Analyse the Danish economy with official StatBank data.
 
 Fetches five tables from api.statbank.dk, validates them, and writes charts
-to reports/figures/. Run from the project root:
+to docs/figures/. Run from the project root:
 
     python examples/analyze_denmark.py
 """
@@ -26,6 +26,7 @@ from dk_economy import check_series, fetch_table, to_series  # noqa: E402
 
 FIGURES = Path(__file__).resolve().parents[1] / "docs" / "figures"
 EXPECTED_LAST_YEAR = date.today().year - 1  # latest full year
+CHART_FROM_YEAR = 2020  # charts show data from this year onwards; statistics use the full history
 
 
 def annual_gdp() -> pd.Series:
@@ -46,7 +47,9 @@ def annual_unemployment() -> pd.Series:
     # AUP02: unemployed in % of labour force, monthly; total region, age and sex
     frame = fetch_table("AUP02", {"OMRÅDE": ["000"], "ALDER": ["TOT"], "KØN": ["TOT"], "Tid": ["*"]})
     monthly = to_series(frame)
-    yearly = monthly.groupby(monthly.index.year).mean()
+    by_year = monthly.groupby(monthly.index.year)
+    # Keep complete years only: the latest year may have fewer than 12 months.
+    yearly = by_year.mean()[by_year.count() == 12]
     yearly.index = pd.PeriodIndex(yearly.index.astype(str), freq="Y")
     return yearly.rename("Unemployment")
 
@@ -89,6 +92,7 @@ def validate(gdp, cpi, unemployment, population, earnings) -> None:
 
 
 def line_with_trend(series: pd.Series, title: str, ylabel: str, filename: str) -> None:
+    series = series[series.index.year >= CHART_FROM_YEAR]
     years = series.index.year.to_numpy(dtype=float)
     fit = sm.OLS(series.to_numpy(), sm.add_constant(years)).fit()
     fig, ax = plt.subplots(figsize=(10, 4.5))
@@ -103,6 +107,7 @@ def line_with_trend(series: pd.Series, title: str, ylabel: str, filename: str) -
 
 
 def columns(series: pd.Series, title: str, ylabel: str, filename: str) -> None:
+    series = series[series.index.year >= CHART_FROM_YEAR]
     colors = ["tab:green" if value >= 0 else "tab:red" for value in series.to_numpy()]
     fig, ax = plt.subplots(figsize=(10, 4.5))
     ax.bar(series.index.to_timestamp(), series.to_numpy(), width=250, color=colors)
@@ -115,18 +120,21 @@ def columns(series: pd.Series, title: str, ylabel: str, filename: str) -> None:
 
 
 def scatter_with_fit(x: pd.Series, y: pd.Series, title: str, xlabel: str, ylabel: str, filename: str) -> None:
+    """Fit on the full history; draw only the years from CHART_FROM_YEAR onwards."""
     fit = sm.OLS(y.to_numpy(), sm.add_constant(x.to_numpy())).fit()
+    shown = x.index.year >= CHART_FROM_YEAR
+    x_shown, y_shown = x[shown], y[shown]
     fig, ax = plt.subplots(figsize=(8, 6))
-    ax.scatter(x.to_numpy(), y.to_numpy(), color="tab:blue")
-    for period, x_value, y_value in zip(x.index, x.to_numpy(), y.to_numpy(), strict=True):
+    ax.scatter(x_shown.to_numpy(), y_shown.to_numpy(), color="tab:blue")
+    for period, x_value, y_value in zip(x_shown.index, x_shown.to_numpy(), y_shown.to_numpy(), strict=True):
         ax.annotate(str(period.year), (x_value, y_value), textcoords="offset points", xytext=(4, 4), fontsize=8)
-    xs = np.linspace(x.min(), x.max(), 50)
+    xs = np.linspace(x_shown.min(), x_shown.max(), 50)
     ax.plot(xs, fit.params[0] + fit.params[1] * xs, linestyle="--", color="gray",
-            label=f"Fit: {fit.params[1]:+.2f} pp per 1% of cycle (p = {fit.pvalues[1]:.3f})")
+            label=f"Fit (full history): {fit.params[1]:+.2f} pp per 1% of cycle (p = {fit.pvalues[1]:.3f})")
     ax.axhline(0, color="black", linewidth=0.5)
     ax.axvline(0, color="black", linewidth=0.5)
     ax.set(title=title, xlabel=xlabel, ylabel=ylabel)
-    ax.legend()
+    ax.legend(loc="upper right")
     ax.grid(alpha=0.3)
     fig.tight_layout()
     fig.savefig(FIGURES / filename, dpi=120)
