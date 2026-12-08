@@ -142,6 +142,27 @@ pytest
 - `tests/test_api.py` and `tests/test_checks.py` test parsing, period handling and quality checks on small inline examples.
 - `tests/test_data_quality.py` runs the quality checks on the saved CSV files: no missing or duplicate periods, no negative values, coverage from 2021 to at least 2025, and age groups that add up to the total. These tests need the files in `data/raw/` and are skipped if they are missing.
 
+## Architecture
+
+Data flows in one direction, in three steps:
+
+```mermaid
+flowchart LR
+    API[StatBank API] -->|indicators.py: table and codes| FETCH[api.py: fetch and save]
+    FETCH --> RAW[(data/raw/*.csv + manifest.json)]
+    RAW -->|processing.py: parse, filter, growth| PROC[(data/processed/*.csv)]
+    PROC --> CHARTS[charts.py: PNG with source footer]
+    RAW --> CHARTS
+    RAW --> TESTS[tests/: data quality]
+```
+
+- **Fetch** (`api.py`, `indicators.py`): each indicator is defined once, with its table, variable codes, unit and frequency. The raw response is saved unchanged, so every later step can be rerun offline.
+- **Process** (`processing.py`): pure pandas functions turn raw CSV into series (filtering, summing over categories, year-on-year growth, age shares). No network access.
+- **Present** (`charts.py`, `__main__.py`): matplotlib draws the charts, and the processed series are written to CSV. The footer reads the table and retrieval time from `manifest.json`.
+- **Verify** (`checks.py`, `tests/`): quality checks run on the saved data, so a broken download is caught without re-fetching.
+
+`__main__.py` only connects these steps: `fetch`, `charts`, or both.
+
 ## Project structure
 
 ```
