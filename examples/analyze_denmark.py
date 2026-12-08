@@ -1,7 +1,7 @@
 """Analyse the Danish economy with official StatBank data.
 
 Fetches five tables from api.statbank.dk, validates them, and writes charts
-to reports/figures/. Run from the project root:
+to docs/figures/. Run from the project root:
 
     python examples/analyze_denmark.py
 """
@@ -47,7 +47,9 @@ def annual_unemployment() -> pd.Series:
     # AUP02: unemployed in % of labour force, monthly; total region, age and sex
     frame = fetch_table("AUP02", {"OMRÅDE": ["000"], "ALDER": ["TOT"], "KØN": ["TOT"], "Tid": ["*"]})
     monthly = to_series(frame)
-    yearly = monthly.groupby(monthly.index.year).mean()
+    by_year = monthly.groupby(monthly.index.year)
+    # Keep complete years only: the latest year may have fewer than 12 months.
+    yearly = by_year.mean()[by_year.count() == 12]
     yearly.index = pd.PeriodIndex(yearly.index.astype(str), freq="Y")
     return yearly.rename("Unemployment")
 

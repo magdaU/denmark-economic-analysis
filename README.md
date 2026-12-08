@@ -19,7 +19,7 @@ Annual average CPI change, 2020–2025. Inflation peaked in 2022 at about 7.7% a
 ### Unemployment
 <img src="docs/figures/unemployment.png" alt="Unemployment" width="600">
 
-Annual average unemployment rate, 2020–2026, with a linear trend fitted to the years shown. It fell from about 4.6% in 2020 to about 2.5% in 2022 and has been near 3% since. The 2026 value is based on the first few months only, so it is not comparable with full years.
+Annual average unemployment rate, 2020–2025, with a linear trend fitted to the years shown. It fell from about 4.6% in 2020 to about 2.5% in 2022 and has been near 3% since. Only complete years are shown; 2026 is left out until the year is complete.
 
 ### Real hourly earnings
 <img src="docs/figures/real_earnings.png" alt="Real hourly earnings" width="600">
