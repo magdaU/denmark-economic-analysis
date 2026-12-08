@@ -1,6 +1,6 @@
 import pandas as pd
 
-from dk_economy import check_series
+from dk_economy.checks import check_series
 
 
 def annual(values, first_year=2020):

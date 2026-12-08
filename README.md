@@ -1,90 +1,94 @@
-# dk-economy
+# Denmark Economic Intelligence
 
-Minimal Python project for analysing the Danish economy with official data from
-Statistics Denmark (Danmarks Statistik). It fetches tables from the StatBank API,
-checks their quality automatically, and writes trend and cycle charts.
+Seven economic indicators for Denmark from Statistics Denmark's official StatBank API, from 2021 to the latest available period. The project downloads the data, saves it unchanged as CSV, builds PNG charts with pandas and Matplotlib, and checks the data quality with pytest.
 
-## Results
+No synthetic data is used. Every number comes from the API.
 
-### Business cycle of GDP
-<img src="docs/figures/gdp_cycle.png" alt="GDP business cycle" width="600">
+## Charts
 
-Real GDP minus its long-run Hodrick-Prescott trend, in per cent, 2020–2025. Negative bars are below-trend years: 2020 and 2023 are clearly below trend, and 2021 is the strong rebound. The trend itself is estimated on the full history from 1966.
-
-### Inflation
-<img src="docs/figures/inflation.png" alt="Inflation" width="600">
-
-Annual average CPI change, 2020–2025. Inflation peaked in 2022 at about 7.7% and then fell back to about 2% in 2024 and 2025.
-
-### Unemployment
-<img src="docs/figures/unemployment.png" alt="Unemployment" width="600">
-
-Annual average unemployment rate, 2020–2025, with a linear trend fitted to the years shown. It fell from about 4.6% in 2020 to about 2.5% in 2022 and has been near 3% since. Only complete years are shown; 2026 is left out until the year is complete.
-
-### Real hourly earnings
-<img src="docs/figures/real_earnings.png" alt="Real hourly earnings" width="600">
-
-Hourly earnings deflated by CPI (2015 = 100), 2020–2025, with a linear trend fitted to the years shown. Real earnings dipped to about 306 DKK per hour in 2022, during the inflation spike, and recovered to about 327 DKK in 2025.
-
-### Unemployment vs the business cycle
-<img src="docs/figures/unemployment_vs_cycle.png" alt="Unemployment vs cycle" width="600">
-
-Unemployment against the GDP cycle. Only 2020–2025 points are drawn, but the fitted line uses the full 2007–2025 history. The slope is −0.34 percentage points per 1% of cycle, so unemployment tends to be lower when the economy is above trend. The p-value is 0.098, which is not significant at the 5% level. With only 19 years of data, treat this as a sign, not proof.
-
-### Latest figures for 2026 (as reported, not computed by the script)
-
-These figures were supplied with the request as Danmarks Statistik data available on 7 December 2026. The script only handles annual tables that end in 2025, so these numbers are not reproduced here and have not been checked against StatBank.
-
-| Indicator | Figure |
+| Indicator | Chart |
 |---|---|
-| GDP growth, January–September 2026 (year to date) | +4.6% |
-| Value added excluding pharmaceuticals, 2026 | +2.9% |
-| Private consumption growth, 2026 | +2.2% |
-| Export growth, 2026 | +7.2% |
+| GDP, real | ![GDP](charts/gdp.png) |
+| Employment | ![Employment](charts/employment.png) |
+| Labour force | ![Labour force](charts/labour_force.png) |
+| Unemployment | ![Unemployment](charts/unemployment.png) |
+| Household consumption, real | ![Consumption](charts/consumption.png) |
+| Gross fixed capital formation, real | ![Investment](charts/investment.png) |
+| Population and age structure | ![Population](charts/population.png) |
 
-The GDP figure is a year-to-date comparison, so it is not directly comparable with the annual growth shown above.
+## Data sources
 
-## What it analyses (annual data)
+| Indicator | StatBank table | Unit | Frequency | Coverage in this project |
+|---|---|---|---|---|
+| GDP, real (B.1*g) | NKN1 | DKK billion, chained 2020 prices, not seasonally adjusted | Quarterly | 2021 Q1 to latest |
+| Household consumption, real (P.31) | NKN1 | DKK billion, chained 2020 prices, not seasonally adjusted | Quarterly | 2021 Q1 to latest |
+| Gross fixed capital formation, real (P.51g) | NKN1 | DKK billion, chained 2020 prices, not seasonally adjusted | Quarterly | 2021 Q1 to latest |
+| Employees, all industries | LBESK101 | Persons, not seasonally adjusted | Monthly | 2021 M01 to latest |
+| Labour force (employed + ILO-unemployed) | AKU100K | Thousand persons, seasonally adjusted | Quarterly | 2021 Q1 to latest |
+| Registered unemployment rate | AUP03 | Per cent of insured labour force, provisional | Monthly | 2021 M01 to latest |
+| Registered unemployed persons | AUF01 | Persons, provisional | Monthly | 2021 M01 to latest |
+| Population by age | FOLK1A | Persons on the first day of the quarter | Quarterly | 2021 Q1 to latest |
 
-| Indicator | StatBank table | Notes |
-|---|---|---|
-| GDP, real | `NAN1` | chained 2020 prices, bn DKK |
-| Inflation (CPI) | `PRIS8` | annual average, rebased to 2015 = 100 |
-| Unemployment | `AUP02` | monthly, total, averaged per year |
-| Population | `BEF5` | 1 January, both sexes, all ages, born in Denmark |
-| Earnings | `LONS20` | DKK per hour worked, all employees |
+Source: Statistics Denmark (Danmarks Statistik), StatBank API, https://api.statbank.dk/v1. Documentation: https://www.dst.dk/da/Statistik/hjaelp-til-statistikbanken/api
 
-Trade is not included yet: the annual trade table `SITC5R4Y` ends in 2021.
+"Latest" means the last period published when the data was downloaded. Each chart footer shows the table, the latest period in the data and the retrieval time (UTC).
+
+## Data files
+
+- `data/raw/<indicator>.csv`: the API response, unchanged. `data/raw/manifest.json` records the table, unit and retrieval time for each file.
+- `data/processed/<chart>.csv`: the series behind each chart, with the period in the first column, levels and year-on-year growth in per cent. Population also includes persons per age group and shares.
+
+Age groups for the population chart: 0–14, 15–64 and 65+ years. The age groups add up to the total population.
+
+## Method
+
+- **Growth** is year-on-year: each quarter or month is compared with the same period a year earlier.
+- **Unemployment** is the registered series (insured persons). It is not the labour force survey rate.
+- Charts start in 2021. The growth panels start in 2022, because 2021 has no earlier year in the window.
 
 ## Setup
 
 ```bash
 python -m venv .venv
 .venv\Scripts\activate          # Windows
-pip install -e ".[dev]"
+pip install -r requirements.txt
 ```
 
-## Run
+Python 3.11 or newer is required.
+
+## Usage
 
 ```bash
-pytest                              # tests
-python examples/analyze_denmark.py  # fetch, validate, analyse, chart
+python -m dk_economy fetch    # download the seven tables to data/raw/
+python -m dk_economy charts   # build the PNG charts in charts/
+python -m dk_economy          # both steps
 ```
 
-The script stops if validation finds an error (missing values, duplicates, values out of range).
-Warnings, such as a table that ends before the expected year, are printed and the analysis continues.
-Charts are written to `docs/figures/`, and the console shows the average GDP growth with its p-value and the correlation between the GDP cycle and unemployment.
+## Tests
 
-## Structure
-
-```
-src/dk_economy/api.py       StatBank API client and table-to-series conversion
-src/dk_economy/checks.py    automated data quality checks
-examples/analyze_denmark.py the analysis
-docs/figures/               charts shown above (regenerated by the script)
-tests/                      unit tests (no network access needed)
+```bash
+pytest
 ```
 
-## Source
+- `tests/test_api.py` and `tests/test_checks.py` test parsing, period handling and quality checks on small inline examples.
+- `tests/test_data_quality.py` runs the quality checks on the saved CSV files: no missing or duplicate periods, no negative values, coverage from 2021 to at least 2025, and age groups that add up to the total. These tests need the files in `data/raw/` and are skipped if they are missing.
 
-Data: [Statistics Denmark, StatBank](https://www.statbank.dk/). API: https://api.statbank.dk/v1
+## Project structure
+
+```
+src/dk_economy/
+  indicators.py   the seven indicators: table, codes, unit, frequency
+  api.py          StatBank client: request, save raw CSV, parse
+  processing.py   pandas: load CSV, growth rates, age shares
+  checks.py       data quality checks (missing values, duplicates, ranges, gaps)
+  charts.py       matplotlib charts exported as PNG
+  __main__.py     command line: fetch and charts
+data/raw/         source CSV files exactly as returned by the API, plus manifest.json
+data/processed/   CSV files with the series behind each chart
+charts/           PNG charts used in this README
+tests/            pytest tests
+```
+
+## License
+
+See [LICENSE](LICENSE).

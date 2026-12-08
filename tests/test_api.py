@@ -1,7 +1,7 @@
 import pandas as pd
 from pytest import approx
 
-from dk_economy import parse_csv, to_series
+from dk_economy.api import parse_csv, to_series
 from dk_economy.api import parse_period
 
 
