@@ -8,49 +8,49 @@ No synthetic data is used. Every number comes from the API.
 
 ### GDP, real
 
-![GDP](charts/gdp.png)
+<img src="charts/gdp.png" alt="GDP" width="600">
 
 GDP was 3.2% higher in 2026 Q3 than a year earlier. Year-on-year declines are rare: only 2022 Q4 and 2023 Q3.
 
 ### Household consumption, real
 
-![Consumption](charts/consumption.png)
+<img src="charts/consumption.png" alt="Consumption" width="600">
 
 Consumption fell year on year for eight quarters (2022 Q2 to 2024 Q1) and has grown since.
 
 ### Gross fixed capital formation (investment), real
 
-![Investment](charts/investment.png)
+<img src="charts/investment.png" alt="Investment" width="600">
 
 The most volatile series. It fell year on year in 8 of 19 quarters, most recently in 2026 Q3 (−2.3%).
 
 ### Employees, all industries
 
-![Employment](charts/employment.png)
+<img src="charts/employment.png" alt="Employment" width="600">
 
 3.11 million employees in September 2026, 0.9% more than a year earlier. Growth is slowing.
 
 ### Labour force, seasonally adjusted
 
-![Labour force](charts/labour_force.png)
+<img src="charts/labour_force.png" alt="Labour force" width="600">
 
 3.16 million in 2026 Q3, 0.8% above a year earlier.
 
 ### Registered unemployment
 
-![Unemployment](charts/unemployment.png)
+<img src="charts/unemployment.png" alt="Unemployment" width="600">
 
 3.3% in October 2026 (provisional). It peaked at 5.5% in February 2021 and was lowest at 2.5% in October 2022.
 
 ### Job vacancies and ILO-unemployed persons
 
-![Vacancies](charts/vacancies.png)
+<img src="charts/vacancies.png" alt="Vacancies" width="600">
 
 23 vacancies per 100 unemployed in 2026 Q3, down from a peak of 55 in 2022 Q2.
 
 ### Population and age structure
 
-![Population](charts/population.png)
+<img src="charts/population.png" alt="Population" width="600">
 
 6.04 million on 1 October 2026. The 65+ share rose to 21.3%, and the 0–14 share fell to 15.3%.
 
